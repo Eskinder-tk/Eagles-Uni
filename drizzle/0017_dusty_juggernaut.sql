@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ALTER COLUMN "type" SET NOT NULL;

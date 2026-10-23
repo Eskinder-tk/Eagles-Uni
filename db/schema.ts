@@ -56,12 +56,13 @@ export const usersTable = pgTable("users", {
 
 // Courses Table
 export const coursesTable = pgTable("courses", {
-  id: serial("id").primaryKey(),
+  id: serial("id").primaryKey().notNull(),
   courseCode: text("course_code").notNull().unique(),
   name: text("name").notNull(),
   creditHour: integer("credit_hour").notNull(),
   year: integer("year").notNull(),
-  semester: integer("semester").notNull()
+  semester: integer("semester").notNull(),
+  type: text("type").notNull()
 });
 
 // User-Courses Join Table
@@ -180,14 +181,15 @@ export const instructorCoursesRelations = relations(
 );
 
 
-
-
-
-
-
 export const sessions = pgTable('sessions', {
   id: text('id').primaryKey(),
   userId: integer('user_id').references(() => usersTable.id, { onDelete: 'cascade' }),
   instructorId: integer('instructor_id').references(() => instructors.id, { onDelete: 'cascade' }),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 });
+
+
+export const academicSchedule = pgTable('academic_schedule', {
+  academicYear: text('academic_year').primaryKey().notNull(),
+  semester: integer('semester').notNull()
+})
