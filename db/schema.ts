@@ -76,7 +76,7 @@ export const userCoursesTable = pgTable(
       .notNull()
       .references(() => coursesTable.id),
     semester: integer("semester").notNull(),
-    academicYear: integer("academic_year").notNull(),
+    academicYear: text("academic_year").notNull(),
     grade: varchar("grade", { length: 2 }),
   },
   (table) => [
@@ -189,7 +189,21 @@ export const sessions = pgTable('sessions', {
 });
 
 
-export const academicSchedule = pgTable('academic_schedule', {
-  academicYear: text('academic_year').primaryKey().notNull(),
+export const academicYears = pgTable("academic_years", {
+  id: serial("id").primaryKey(),
+
+  name: varchar("name", {
+    length: 7,
+  }).notNull().unique(), // "2026/27"
+
+  status: varchar("status", {
+    length: 20,
+  }).notNull().default("upcoming"),
+});
+
+
+export const studentEnrollmentTable = pgTable('student_enrollment_table', {
+  userId: integer('user_id').references(() => usersTable.id).notNull(),
+  academicYear: text('academic_year').notNull(),
   semester: integer('semester').notNull()
 })

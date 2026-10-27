@@ -127,6 +127,27 @@
       "when": 1792758046921,
       "tag": "0017_dusty_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792866974231,
+      "tag": "0018_lush_exiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792905842834,
+      "tag": "0019_misty_freak",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792907163864,
+      "tag": "0020_absent_cannonball",
+      "breakpoints": true
     }
   ]
 }

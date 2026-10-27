@@ -1,55 +1,152 @@
-import { Suspense } from "react";
-import { and, eq } from 'drizzle-orm';
-import { verifySession } from '@/lib/session';
-import {coursesTable , userCoursesTable} from "@/db/schema";
+
+import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+
 import { db } from "@/db";
-import CourseRegistrationContent from "../../../Components/CourseRegistrationContent"
+import {
+  coursesTable,
+  userCoursesTable,
+  usersTable,
+  academicYears
+} from "@/db/schema";
 
+import { verifySession, deleteSession } from "@/lib/session";
+import CourseRegistrationClient from "../../../Components/CourseRegistrationContent";
 
-// DEMO DATA:
-// Replace this with courses fetched from your database.
-// Filter by the student's year and the selected semester on the server.
+type PageProps = {
+  searchParams: Promise<{
+    academicYearId?: string;
+    semester?: string;
+  }>;
+};
 
+export default async function CourseRegistrationPage({
+  searchParams,
+}: PageProps) {
+  // 1. Read the selected period from the URL.
+  const params = await searchParams;
 
+  const academicYearId = Number(params.academicYearId);
+  const semester = Number(params.semester);
 
-export default async function CourseRegistrationPage() {
+  if (
+    !Number.isSafeInteger(academicYearId) ||
+    ![1, 2].includes(semester)
+  ) {
+    redirect("/Portal/Register");
+  }
 
-  const auth = await verifySession()
-    if (auth?.role != "user") {
-        return (
-            <div className="flex justify-center mt-30">
-                <h1>Unauthorized!</h1>
-            </div>
-        )
-    }
+  // 2. Get the authenticated student.
+  const session = await verifySession();
+  const studentId = session?.account?.id;
 
-    const userCourses = await db.query.userCoursesTable.findMany();
+  if (!studentId) {
+    redirect("/Portal");
+  }
 
-    const studentYear = auth?.account.year;
+  const [student] = await db
+    .select({
+      id: usersTable.id,
+      year: usersTable.year,
+    })
+    .from(usersTable)
+    .where(eq(usersTable.id, studentId))
+    .limit(1);
 
-    const academicSchedule = await db.query.academicSchedule.findMany()
+  if (!student) {
+    await deleteSession();
+    redirect("/Portal");
+  }
 
-    const availableCourses = await db.select().from(coursesTable).where(
+  // 3. Resolve the selected academic-year record.
+  const [academicYear] = await db
+    .select({
+      id: academicYears.id,
+      name: academicYears.name,
+    })
+    .from(academicYears)
+    .where(eq(academicYears.id, academicYearId))
+    .limit(1);
+
+  if (!academicYear) {
+    redirect("/student/register");
+  }
+
+  // 4. Look for this student's existing enrollments
+  //    for this exact academic year and semester.
+  const rows = await db
+    .select({
+      id: coursesTable.id,
+      courseCode: coursesTable.courseCode,
+      name: coursesTable.name,
+      creditHour: coursesTable.creditHour,
+      type: coursesTable.type,
+    })
+    .from(userCoursesTable)
+    .innerJoin(
+      coursesTable,
+      eq(userCoursesTable.courseId, coursesTable.id)
+    )
+    .where(
       and(
-        eq(coursesTable.year, studentYear),
-        eq(coursesTable.semester, academicSchedule[0]?.semester) // Assuming semester 1 for this example
+        eq(userCoursesTable.userId, student.id),
+        eq(userCoursesTable.academicYear, academicYear.name),
+        eq(userCoursesTable.semester, semester)
       )
     );
-    
+
+  // Ensure course IDs match the client component's string IDs.
+  const registeredCourses = rows.map((course) => ({
+    ...course,
+    id: String(course.id),
+  }));
+
+  // 5. If registrations exist, display them.
+  //    Do not show the fresh course-selection form.
+  if (registeredCourses.length > 0) {
+    return (
+      <CourseRegistrationClient
+        acadamicYear={academicYear.name}
+        semester={semester}
+        student={student}
+        registeredCourses={registeredCourses}
+        availableCourses={[]}
+      />
+    );
+  }
+
+  // 6. No registration exists for this period.
+  //    Load the courses the student can select.
+  const courseRows = await db
+    .select({
+      id: coursesTable.id,
+      courseCode: coursesTable.courseCode,
+      name: coursesTable.name,
+      creditHour: coursesTable.creditHour,
+      year: coursesTable.year,
+      semester: coursesTable.semester,
+      type: coursesTable.type,
+    })
+    .from(coursesTable)
+    .where(
+      and(
+        eq(coursesTable.year, student.year),
+        eq(coursesTable.semester, semester)
+      )
+    );
+
+  const availableCourses = courseRows.map((course) => ({
+    ...course,
+    id: course.id,
+  }));
 
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-50 p-8 dark:bg-slate-900">
-          <div className="mx-auto max-w-7xl animate-pulse">
-            <div className="h-8 w-64 rounded-lg bg-slate-200 dark:bg-slate-700" />
-            <div className="mt-6 h-48 rounded-2xl bg-slate-200 dark:bg-slate-800" />
-            <div className="mt-6 h-96 rounded-2xl bg-slate-200 dark:bg-slate-800" />
-          </div>
-        </main>
-      }
-    >
-      <CourseRegistrationContent courses={availableCourses} acadamicYear={academicSchedule[0]?.academicYear} semester={academicSchedule[0]?.semester ?? 1} studentYear={studentYear} userCourses={userCourses} />
-    </Suspense>
+    <CourseRegistrationClient
+      acadamicYear={academicYear.name}
+      semester={semester}
+      student={student}
+      registeredCourses={[]}
+      availableCourses={availableCourses}
+    />
   );
 }

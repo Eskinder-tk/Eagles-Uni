@@ -3,12 +3,70 @@
 import { del, put } from "@vercel/blob";
 import { fileTypeFromBlob } from "file-type";
 import { db } from "@/db";
-import { admissionsTable, usersTable, coursesTable, userCoursesTable, instructors, instructorCourses } from "@/db/schema";
+import { admissionsTable, usersTable, userCoursesTable, instructors, studentEnrollmentTable } from "@/db/schema";
 import { eq, and, ne } from "drizzle-orm";
 import bcrypt, { hash } from "bcrypt";
 import { createSession, deleteSession, verifySession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import z from "zod";
+
+
+
+type props = {
+  studentId: number;
+  selectedCourses: string[];
+  academicYear: string;
+  semester: number;
+}
+
+export async function handleRegistration ({studentId, academicYear, semester ,selectedCourses}: props ) {
+
+  const alreadyRegistered = await db.select().from(studentEnrollmentTable).where(and(eq(studentEnrollmentTable.userId, studentId), eq(studentEnrollmentTable.academicYear, academicYear), eq(studentEnrollmentTable.semester, semester) )).limit(1)
+  
+  
+  if (alreadyRegistered.length > 0) {
+    return {
+      success: false,
+      message: "You have already registered for this acadamic year semester."
+    }
+  }
+  
+  if (selectedCourses.length < 1) {
+    return {
+      success: false,
+      message: "You must select at least one course to continue."
+    }
+  }
+
+  try {
+
+    await db.insert(studentEnrollmentTable).values({userId: studentId, academicYear: academicYear, semester: semester})
+
+    await db.insert(userCoursesTable).values(
+        selectedCourses.map((courseId) => ({
+          userId: studentId, // Replace with the actual user ID
+          courseId: parseInt(courseId),
+          semester: semester,
+          academicYear: academicYear,
+          grade: null,
+        }))
+      )
+
+      return {
+        success: true,
+        message: "Successfully Completed Registration."
+      }
+    
+  } catch (e) {
+    return {
+      success: false,
+      message: "Something went wrong :/"
+    }
+  }
+
+  
+
+}
 
 
 

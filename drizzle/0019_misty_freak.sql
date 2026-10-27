@@ -1,0 +1,1 @@
+ALTER TABLE "user_courses" ALTER COLUMN "academic_year" SET DATA TYPE text;
