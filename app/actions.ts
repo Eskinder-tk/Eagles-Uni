@@ -3,7 +3,7 @@
 import { del, put } from "@vercel/blob";
 import { fileTypeFromBlob } from "file-type";
 import { db } from "@/db";
-import { admissionsTable, usersTable, userCoursesTable, instructors, studentEnrollmentTable } from "@/db/schema";
+import { admissionsTable, usersTable, userCoursesTable, instructors, studentEnrollmentTable, studentPeriodEligibility, academicYears } from "@/db/schema";
 import { eq, and, ne } from "drizzle-orm";
 import bcrypt, { hash } from "bcrypt";
 import { createSession, deleteSession, verifySession } from '@/lib/session';
@@ -11,19 +11,74 @@ import { redirect } from 'next/navigation';
 import z from "zod";
 
 
+type academicYear = {
+ id: number;
+ name: string;
+ status: "Completed" | "Active";
+}
 
 type props = {
   studentId: number;
   selectedCourses: string[];
-  academicYear: string;
+  academicYear: academicYear;
   semester: number;
 }
 
 export async function handleRegistration ({studentId, academicYear, semester ,selectedCourses}: props ) {
 
-  const alreadyRegistered = await db.select().from(studentEnrollmentTable).where(and(eq(studentEnrollmentTable.userId, studentId), eq(studentEnrollmentTable.academicYear, academicYear), eq(studentEnrollmentTable.semester, semester) )).limit(1)
+  let eligible = null
+
+  const alreadyRegistered = await db.select().from(studentEnrollmentTable).where
+                                                                            (and( eq(studentEnrollmentTable.userId, studentId), 
+                                                                                  eq(studentEnrollmentTable.academicYear, academicYear.name), 
+                                                                                  eq(studentEnrollmentTable.semester, semester) )).
+                                                                                  limit(1);
+
+  const student = await db.select().from(usersTable).where(eq(usersTable.id, studentId)).limit(1);
   
+
+  if(student[0].year === 1 && semester === 1) {
+    eligible = "eligible"
+  }
   
+  if (student[0].year === 1 && semester === 2) {
+
+    const eligiblity = await db.select().from(studentPeriodEligibility).where(and (
+                                                                                    eq(studentPeriodEligibility.userId, studentId),
+                                                                                    eq(studentPeriodEligibility.academicYear, academicYear.name),
+                                                                                    eq(studentPeriodEligibility.semester, semester - 1)
+                                                                                  ))
+                                                                                  .limit(1);
+
+    eligible = eligiblity[0]?.status || undefined
+
+  }
+
+  if (student[0].year > 1 && semester === 1 ) {
+    const previousAcademicYear = await db.select().from(academicYears).where(eq( academicYears.id ,academicYear.id - 1) )
+
+    const eligiblity = await db.select().from(studentPeriodEligibility).where(and (
+                                                                                    eq(studentPeriodEligibility.userId, studentId),
+                                                                                    eq(studentPeriodEligibility.academicYear, previousAcademicYear[0].name),
+                                                                                    eq(studentPeriodEligibility.semester, semester + 1)
+                                                                                  ))
+                                                                                  .limit(1);
+
+    eligible = eligiblity[0]?.status || undefined
+  }
+
+  if (student[0].year > 1 && semester === 2 ) {
+    
+    const eligiblity = await db.select().from(studentPeriodEligibility).where(and (
+                                                                                    eq(studentPeriodEligibility.userId, studentId),
+                                                                                    eq(studentPeriodEligibility.academicYear, academicYear.name),
+                                                                                    eq(studentPeriodEligibility.semester, semester - 1)
+                                                                                  ))
+                                                                                  .limit(1);
+
+    eligible = eligiblity[0]?.status || undefined
+  }
+
   if (alreadyRegistered.length > 0) {
     return {
       success: false,
@@ -38,16 +93,23 @@ export async function handleRegistration ({studentId, academicYear, semester ,se
     }
   }
 
+  if (eligible !== "eligible" || !eligible) {
+    return {
+      success: false,
+      message: "You are not eligible to take this semester's courses."
+    }
+  }
+
   try {
 
-    await db.insert(studentEnrollmentTable).values({userId: studentId, academicYear: academicYear, semester: semester})
+    await db.insert(studentEnrollmentTable).values({userId: studentId, academicYear: academicYear.name, semester: semester})
 
     await db.insert(userCoursesTable).values(
         selectedCourses.map((courseId) => ({
           userId: studentId, // Replace with the actual user ID
           courseId: parseInt(courseId),
           semester: semester,
-          academicYear: academicYear,
+          academicYear: academicYear.name,
           grade: null,
         }))
       )

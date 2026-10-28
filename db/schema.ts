@@ -9,6 +9,7 @@ import {
   pgSequence,
   serial,
   primaryKey,
+  unique,
 } from "drizzle-orm/pg-core";
 import { sql, relations } from "drizzle-orm";
 
@@ -188,6 +189,11 @@ export const sessions = pgTable('sessions', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 });
 
+export const acadamicYearStatus = pgEnum(
+  "acadamic_year_status",
+  ["Completed", "Active", ]
+);
+
 
 export const academicYears = pgTable("academic_years", {
   id: serial("id").primaryKey(),
@@ -196,14 +202,55 @@ export const academicYears = pgTable("academic_years", {
     length: 7,
   }).notNull().unique(), // "2026/27"
 
-  status: varchar("status", {
-    length: 20,
-  }).notNull().default("upcoming"),
+  status: acadamicYearStatus('status').notNull(),
 });
 
 
 export const studentEnrollmentTable = pgTable('student_enrollment_table', {
   userId: integer('user_id').references(() => usersTable.id).notNull(),
   academicYear: text('academic_year').notNull(),
-  semester: integer('semester').notNull()
-})
+  semester: integer('semester').notNull(),
+},
+  (table) => [
+    unique().on(
+      table.userId,
+      table.academicYear,
+      table.semester
+    ),
+  ]  
+)
+
+export const periodEligibilityStatus = pgEnum(
+  "period_eligibility_status",
+  ["Undetermined", "eligible", "blocked"]
+);
+
+export const studentPeriodEligibility = pgTable(
+  "student_period_eligibility",
+  {
+    id: serial("id").primaryKey(),
+
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, {
+        onDelete: "cascade",
+      }),
+
+    academicYear: varchar("academic_year", {
+      length: 7,
+    }).notNull(),
+
+    semester: integer("semester").notNull(),
+
+    status: periodEligibilityStatus("status")
+      .notNull()
+      .default("Undetermined"),
+  },
+  (table) => [
+    unique().on(
+      table.userId,
+      table.academicYear,
+      table.semester
+    ),
+  ]
+);

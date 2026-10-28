@@ -33,6 +33,12 @@ type Course = {
   type: string;
 };
 
+type academicYear = {
+ id: number;
+ name: string;
+ status: "Completed" | "Active";
+}
+
 
 type registeredCourses = {
   id: string;
@@ -44,7 +50,7 @@ type registeredCourses = {
 
 type Props = {
   availableCourses: Course[];
-  acadamicYear: string;
+  acadamicYear: academicYear;
   semester: number;
   student: student;
   registeredCourses: registeredCourses[]
@@ -166,7 +172,7 @@ export default function CourseRegistrationContent ({ availableCourses, acadamicY
             Choose your academic year and semester before registering for courses.
           </p>
           <button
-            onClick={() => router.push("/student/register")}
+            onClick={() => router.push("/Portal/Register")}
             className="mt-6 rounded-xl bg-[#094d7a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#073b5e] dark:bg-sky-700 dark:hover:bg-sky-600"
           >
             Choose academic period
@@ -200,7 +206,7 @@ if (registeredCourses.length > 0) {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            You have already registered for {acadamicYear},
+            You have already registered for {acadamicYear.name},
             {" "}{`Semester ${semester}`}. Your saved courses are shown below.
           </p>
         </div>
@@ -275,7 +281,7 @@ if (registeredCourses.length > 0) {
         {/* Back navigation */}
         <button
           type="button"
-          onClick={() => router.push("/student/register")}
+          onClick={() => router.push("/Portal/Register")}
           className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-[#094d7a] dark:text-slate-300 dark:hover:text-sky-300"
         >
           <ArrowLeft size={17} />
@@ -314,7 +320,7 @@ if (registeredCourses.length > 0) {
                 Registration period
               </p>
               <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {acadamicYear} <span className="text-slate-400">/</span>{" "}
+                {acadamicYear.name} <span className="text-slate-400">/</span>{" "}
                 {semesterName}
               </p>
             </div>

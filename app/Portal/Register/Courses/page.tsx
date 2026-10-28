@@ -60,17 +60,18 @@ export default async function CourseRegistrationPage({
 
   // 3. Resolve the selected academic-year record.
   const [academicYear] = await db
-    .select({
-      id: academicYears.id,
-      name: academicYears.name,
-    })
+    .select()
     .from(academicYears)
     .where(eq(academicYears.id, academicYearId))
     .limit(1);
 
   if (!academicYear) {
-    redirect("/student/register");
+    redirect("/Portal/Register/Courses");
   }
+  if (academicYear.status !== "Active") {
+    redirect("/Portal/Register/Courses");
+  }
+
 
   // 4. Look for this student's existing enrollments
   //    for this exact academic year and semester.
@@ -106,7 +107,7 @@ export default async function CourseRegistrationPage({
   if (registeredCourses.length > 0) {
     return (
       <CourseRegistrationClient
-        acadamicYear={academicYear.name}
+        acadamicYear={academicYear}
         semester={semester}
         student={student}
         registeredCourses={registeredCourses}
@@ -142,7 +143,7 @@ export default async function CourseRegistrationPage({
 
   return (
     <CourseRegistrationClient
-      acadamicYear={academicYear.name}
+      acadamicYear={academicYear}
       semester={semester}
       student={student}
       registeredCourses={[]}
