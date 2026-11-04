@@ -10,6 +10,7 @@ import {
   serial,
   primaryKey,
   unique,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { sql, relations } from "drizzle-orm";
 
@@ -67,28 +68,42 @@ export const coursesTable = pgTable("courses", {
 });
 
 // User-Courses Join Table
+
 export const userCoursesTable = pgTable(
   "user_courses",
   {
     userId: integer("user_id")
       .notNull()
       .references(() => usersTable.id),
+
     courseId: integer("course_id")
       .notNull()
       .references(() => coursesTable.id),
+
     semester: integer("semester").notNull(),
+
     academicYear: text("academic_year").notNull(),
+
     grade: varchar("grade", { length: 2 }),
+
+    gradePoint: numeric("grade_point", {
+      precision: 3,
+      scale: 2,
+      mode: "number",
+    }),
   },
   (table) => [
     primaryKey({
-      columns: [table.userId,
-      table.courseId,
-      table.semester,
-      table.academicYear,],
+      columns: [
+        table.userId,
+        table.courseId,
+        table.semester,
+        table.academicYear,
+      ],
     }),
   ]
 );
+
 
 // Instructor Sequence & Table
 export const instructorIdSequence = pgSequence("instructor_id_sequence");

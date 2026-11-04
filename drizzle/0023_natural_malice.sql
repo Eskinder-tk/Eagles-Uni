@@ -1,0 +1,1 @@
+ALTER TABLE "user_courses" ADD COLUMN "grade_point" numeric(3, 2);

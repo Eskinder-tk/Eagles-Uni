@@ -111,6 +111,7 @@ export async function handleRegistration ({studentId, academicYear, semester ,se
           semester: semester,
           academicYear: academicYear.name,
           grade: null,
+          gradePoint: null
         }))
       )
 
