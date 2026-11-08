@@ -1,6 +1,6 @@
 import { verifySession } from "@/lib/session";
 import StudentProfileSettingEditor from "@/app/Components/StudentProfileSettingEditor";
-import { updateStudentProfile } from "@/app/actions"
+import { updateStudentProfile } from "@/app/actions/index"
 
 const Profile = async () => {
     const auth = await verifySession();

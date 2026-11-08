@@ -26,7 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
-import {Login} from "@/app/actions";
+import {Login} from "@/app/actions/index";
 import { useRouter } from 'next/navigation';
 
 // Zod Schema definition

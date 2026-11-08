@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Field, FieldLabel, FieldError} from "@/components/ui/field"; // Uses your field.tsx
-import { uploadToVercelBlob, createAdmission } from "@/app/actions";
+import { uploadToVercelBlob, createAdmission } from "@/app/actions/index";
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];

@@ -9,16 +9,16 @@ console.log(
 
 async function main() {
   // Import only AFTER environment variables have loaded
-  const { createUser } = await import("../app/actions");
+  const { createUser } = await import("../app/actions/index");
 
   const result = await createUser({
-    name: "Test User",
+    name: "Lakin Awel",
     age: 20,
-    email: `test-${Date.now()}@example.com`,
-    phone: "+251900000000",
-    image: "s;kfjgsdfgjoifgjodkfgdk",
-    year: 2,
-    password: "TestPassword123!",
+    email: `lakinlala3@gmail.com`,
+    phone: "+251938054751",
+    image: "lll",
+    year: 1,
+    password: "TestPassword123",
   });
 
   console.dir(result, { depth: null });
