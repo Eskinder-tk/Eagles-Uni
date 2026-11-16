@@ -24,11 +24,12 @@ export async function handleRegistration ({studentId, academicYear, semester ,se
 
   let eligible = null
 
-  const alreadyRegistered = await db.select().from(studentEnrollmentTable).where
-                                                                            (and( eq(studentEnrollmentTable.userId, studentId), 
-                                                                                  eq(studentEnrollmentTable.academicYear, academicYear.name), 
-                                                                                  eq(studentEnrollmentTable.semester, semester) )).
-                                                                                  limit(1);
+  const alreadyRegistered = await db.select().from(studentEnrollmentTable)
+                                              .where
+                                                (and( eq(studentEnrollmentTable.userId, studentId), 
+                                                      eq(studentEnrollmentTable.academicYear, academicYear.name), 
+                                                      eq(studentEnrollmentTable.semester, semester) )).
+                                                      limit(1);
 
   const student = await db.select().from(usersTable).where(eq(usersTable.id, studentId)).limit(1);
   

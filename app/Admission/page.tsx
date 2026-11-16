@@ -269,7 +269,7 @@ export default function ProfileForm() {
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     <Upload className="w-7 h-7 mb-2 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">
-                      <span className="font-semibold">Click to upload</span> or drag and drop
+                      <span className="font-semibold">Click to upload</span>
                     </p>
                     <p className="text-xs text-muted-foreground/75 mt-1">PNG, JPG, or WEBP (Max 1MB)</p>
                   </div>
