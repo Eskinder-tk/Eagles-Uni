@@ -71,15 +71,6 @@ const PublicNavBar = () => {
         <span className="text-gray-300">|</span>
 
         <Link
-          href="/Programs"
-          className="hover:text-blue-500 dark:hover:text-white transition-colors"
-        >
-          Programs
-        </Link>
-
-        <span className="text-gray-300">|</span>
-
-        <Link
           href="/Portal"
           className="hover:text-blue-500 dark:hover:text-white transition-colors"
         >
@@ -149,16 +140,6 @@ const PublicNavBar = () => {
                 </Link>
               </div>
             )}
-
-            <hr />
-
-            <Link
-              href="/Programs"
-              className="px-6 py-4 hover:bg-gray-100 hover:text-blue-500"
-              onClick={() => setIsOpen(false)}
-            >
-              Programs
-            </Link>
 
             <hr />
 
